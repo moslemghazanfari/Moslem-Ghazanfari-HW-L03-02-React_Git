@@ -1,46 +1,55 @@
-import axios from "axios"
+
+import { useState } from "react";
+import { useEffect } from "react";
 import ProductsExplorer from "../components/productsexplorer"
 
+import axios from "axios"
 
 const getproduct = async () => {
-  let result=0;
+  let result=[];
   const url = "https://fakestoreapi.com/products"
   try {
-    const response = await axios.get(url)
-    products.push(...response.data)
-    //console.log()
-    localStorage.setItem("Products", JSON.stringify(products))
-    categories.add(...products.map((product) => product.category))
-    //console.log("getproducts", products[0]);
+    return [...(await axios.get(url)).data]
   }
   catch (error) {
     if (error.response) {
       result = error.response.status
-      console.error(result);
+      console.log(result);
     } else if (error.request) {
       result = error.request.status
-      console.error(result);
+      console.log(result);
     } else {
       result = error.status
-      console.error(result);
+      console.log(result);
     }
     result = error.status;
-    console.error(result);
+    console.log(result);
   }
 }
-const products = []
-const categories = new Set()
-function App() {
-  products.push(...JSON.parse(localStorage.getItem("Products") ?? "[]"))
-  if (products.length == 0)
-    getproduct()
-  else
-    categories.add(...products.map((product) => product.category))
-    console.log('localstorage:', products[0]);
+/* [{
+  id: 1,
+  title: "Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops",
+  price: 109.95,
+  description: "Your perfect pack for everyday use and walks in the forest. Stash your laptop (up to 15 inches) in the padded sleeve, your everyday",
+  category: "men's clothing",
+  image:"https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png",
+  rating: {
+    rate: 3.9,
+    count: 120
+  }
+}]; */
 
+function App() {
+  const [products,setproducts]=useState([]);
+  useEffect(() => {
+    getproduct().then((result)=>
+      setproducts(result),
+      ()=>setproducts([]))  
+  }, [])
+  
   return (
     <>
-      <ProductsExplorer products={products}/>
+      <ProductsExplorer products={products} />
     </>
   )
 }
