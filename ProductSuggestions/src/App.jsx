@@ -13,22 +13,7 @@ const getproduct = async () => {
     return response.data
   }
   catch (error) {
-    /* if (error.response) {
-      result = error.response.status
-      console.log(result);
-    } else if (error.request) {
-      result = error.request.status
-      console.log(result);
-    } else {
-      result = error.status
-      console.log(result);
-    }
-    result = error.status;
-    console.log(result); */
     throw new Error(error.status);
-
-    error.status;
-
   }
 }
 /* [{
@@ -62,13 +47,12 @@ function App() {
     setcategories((categories)=>products?.forEach(product => categories.add(product.category))??categories)
     console.log("categoris:", categories)
   }, [products])
-
   
   if (isloading) return <div>product is loading...</div>
 
   return (
     <>
-    
+
       <ProductsExplorer products={products} />
     </>
   )
