@@ -6,13 +6,14 @@ import ProductsExplorer from "../components/productsexplorer"
 import axios from "axios"
 
 const getproduct = async () => {
-  let result=[];
+  //const result=[];
   const url = "https://fakestoreapi.com/products"
   try {
-    return [...(await axios.get(url)).data]
+    const response = await axios.get(url)
+    return response.data
   }
   catch (error) {
-    if (error.response) {
+    /* if (error.response) {
       result = error.response.status
       console.log(result);
     } else if (error.request) {
@@ -23,7 +24,11 @@ const getproduct = async () => {
       console.log(result);
     }
     result = error.status;
-    console.log(result);
+    console.log(result); */
+    throw new Error(error.status);
+
+    error.status;
+
   }
 }
 /* [{
@@ -40,15 +45,30 @@ const getproduct = async () => {
 }]; */
 
 function App() {
-  const [products,setproducts]=useState([]);
+  const [products, setproducts] = useState(null);
+  const [isloading, setisloading] = useState(true)
+  const [categories, setcategories] = useState(() => (new Set()).add("all"))
   useEffect(() => {
-    getproduct().then((result)=>
-      setproducts(result),
-      ()=>setproducts([]))  
+    getproduct().then((result) => {
+      setproducts(result)
+      setisloading(false)
+    },
+      (error) => {
+        setproducts(null)
+        console.log("myerror:", error)
+      })
   }, [])
+  useEffect(() => {
+    setcategories((categories)=>products?.forEach(product => categories.add(product.category))??categories)
+    console.log("categoris:", categories)
+  }, [products])
+
   
+  if (isloading) return <div>product is loading...</div>
+
   return (
     <>
+    
       <ProductsExplorer products={products} />
     </>
   )
