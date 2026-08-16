@@ -1,9 +1,9 @@
 
 import { useState } from "react";
 import { useEffect } from "react";
-import ProductsExplorer from "../components/productsexplorer"
-
 import axios from "axios"
+import ProductsExplorer from "../components/productsexplorer"
+import CategorySelect from "../components/categoryselect";
 
 const getproduct = async () => {
   //const result=[];
@@ -31,29 +31,39 @@ const getproduct = async () => {
 
 function App() {
   const [products, setproducts] = useState(null);
-  const [isloading, setisloading] = useState(true)
-  const [categories, setcategories] = useState(() => (new Set()).add("all"))
+  const [isloading,setisloading]=useState(true)
+  const categories= new Set().add("all")
+  const [categoryselected, setcategoryselected] = useState("all")
+  
   useEffect(() => {
+    //setisloading(true)
     getproduct().then((result) => {
-      setproducts(result)
-      setisloading(false)
+      setproducts(result) 
+      
+        const timer=setTimeout(() => {
+        setisloading(false)
+        clearTimeout(timer)
+      }, 2000);
     },
       (error) => {
         setproducts(null)
         console.log("myerror:", error)
       })
   }, [])
-  useEffect(() => {
-    setcategories((categories)=>products?.forEach(product => categories.add(product.category))??categories)
-    console.log("categoris:", categories)
-  }, [products])
   
-  if (isloading) return <div>product is loading...</div>
+  if (isloading) return (<div>product is loading...</div>)
+   products.forEach(product => categories.add(product.category))/* ??categories */
+   console.log("categoris:", categoryselected) 
 
   return (
     <>
 
-      <ProductsExplorer products={products} />
+      <CategorySelect onChenge={(ev) => {
+            console.log("onchenge:", ev.target.value)
+            setcategoryselected(ev.target.value)
+        }} value={categoryselected} categoris={categories}/>
+      <ProductsExplorer products={products} category={categoryselected} />
+      
     </>
   )
 }
