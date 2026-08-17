@@ -12,9 +12,9 @@ function App({products,categories}) {
 <div>
 
       <CategorySelect  value={categoryselected}  oncatChange={(e) => {
-            console.log("onchenge:", e.target.value)
             setcategoryselected(e.target.value)
         }} categoris={[...categories]} />
+
       <ProductsExplorer products={products} category={categoryselected} />
 </div>
       
